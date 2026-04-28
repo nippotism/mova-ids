@@ -1,0 +1,8 @@
+flask
+gunicorn
+joblib
+python-dotenv
+numpy
+pandas
+waitress
+scikit-learn==1.4.2

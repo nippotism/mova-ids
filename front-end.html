@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIDS Terminal - MOVA-IDS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* TERMINAL BRUTALISM THEME - 1980s Terminal Aesthetic */
+        :root {
+            /* Core Terminal Colors */
+            --bg-primary: #000000;
+            --text-primary: #00ff41;
+            --text-secondary: #00cc33;
+            --text-muted: #66ff66;
+            --border-color: #00ff41;
+            --border-dim: #004d00;
+            
+            /* Class Colors */
+            --color-normal: #00ff41;
+            --color-ddos: #ff3333;
+            --color-dos: #ff8800;
+            --color-recon: #ffb700;
+            --color-theft: #cc44ff;
+            
+            /* UI States */
+            --input-bg: #001100;
+            --input-focus: #00ff41;
+            --button-bg: #004400;
+            --button-hover: #006600;
+            --error: #ff3333;
+            --warning: #ff8800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.4;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            background: rgba(0, 255, 65, 0.03);
+            position: relative;
+        }
+
+        .header-actions {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+
+        .about-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: var(--button-bg);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .about-btn:hover {
+            background: var(--button-hover);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .header::before {
+            content: "$ ";
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .header-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            margin-left: 10px;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            background: rgba(0, 255, 65, 0.02);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-dim);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active,
+        .mode-btn:hover {
+            border-color: var(--border-color);
+            background: var(--button-bg);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        /* Form Sections */
+        .input-section {
+            display: none;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            background: rgba(0, 255, 65, 0.02);
+            margin-bottom: 30px;
+        }
+
+        .input-section.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid var(--border-dim);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .form-input::placeholder {
+            color: #336633;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 38px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .form-tooltip {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 255, 65, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-dim);
+            display: none;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: 1px solid var(--border-color);
+            background: var(--button-bg);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--button-hover);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.loading::after {
+            content: "";
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--text-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            background: rgba(0, 255, 65, 0.02);
+            margin-top: 30px;
+        }
+
+        .results.show {
+            display: block;
+            animation: typewriter 0.5s steps(40) forwards;
+        }
+
+        @keyframes typewriter {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            margin-bottom: 25px;
+            background: rgba(0, 255, 65, 0.05);
+            position: relative;
+        }
+
+        .verdict-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border: 1px solid;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            animation: flash 0.6s ease-in-out;
+        }
+
+        .verdict-normal { background: rgba(0, 255, 65, 0.2); border-color: var(--color-normal); color: var(--color-normal); }
+        .verdict-ddos { background: rgba(255, 51, 51, 0.2); border-color: var(--color-ddos); color: var(--color-ddos); }
+        .verdict-dos { background: rgba(255, 136, 0, 0.2); border-color: var(--color-dos); color: var(--color-dos); }
+        .verdict-recon { background: rgba(255, 183, 0, 0.2); border-color: var(--color-recon); color: var(--color-recon); }
+        .verdict-theft { background: rgba(204, 68, 255, 0.2); border-color: var(--color-theft); color: var(--color-theft); }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        .confidence {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .severity {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .probabilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .prob-item {
+            text-align: center;
+            padding: 15px;
+            border: 1px solid var(--border-dim);
+            background: var(--input-bg);
+        }
+
+        .prob-bar {
+            height: 30px;
+            background: var(--border-dim);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .prob-fill {
+            height: 100%;
+            transition: width 1.5s ease-out;
+            position: relative;
+        }
+
+        .prob-fill::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #000;
+            text-shadow: 1px 1px 0 #fff;
+        }
+
+        /* Batch Results */
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-dim);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 1px solid var(--border-dim);
+            font-weight: 500;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-dim);
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .results-table th {
+            background: rgba(0, 255, 65, 0.1);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+        }
+
+        .table-row-normal { background: rgba(0, 255, 65, 0.05); }
+        .table-row-ddos { background: rgba(255, 51, 51, 0.05); }
+        .table-row-dos { background: rgba(255, 136, 0, 0.05); }
+        .table-row-recon { background: rgba(255, 183, 0, 0.05); }
+        .table-row-theft { background: rgba(204, 68, 255, 0.05); }
+
+        .table-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border: 1px solid;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border: 1px solid;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: rgba(0, 255, 65, 0.2);
+            border-color: var(--color-normal);
+            color: var(--color-normal);
+        }
+
+        .toast.error {
+            background: rgba(255, 51, 51, 0.2);
+            border-color: var(--color-ddos);
+            color: var(--color-ddos);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding: 30px 0;
+            border-top: 1px solid var(--border-dim);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* About Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: min(640px, 92vw);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            padding: 20px;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.25);
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .classes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+        }
+
+        .class-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header-title {
+                font-size: 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+            }
+        }
+
+        /* Cursor Animation */
+        .cursor {
+            display: inline-block;
+            background: var(--text-primary);
+            width: 2px;
+            height: 1.2em;
+            vertical-align: middle;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #001100 25%, #003300 50%, #001100 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 2px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">mova-ids<span class="cursor"></span></div>
+            <div class="header-subtitle">Optimized AIDS Powered By Multilayer Perceptron + ANOVA</div>
+            <div class="header-actions">
+                <button id="about-btn" class="about-btn">ABOUT</button>
+            </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="manual">MANUAL INPUT</button>
+            <button class="mode-btn" data-mode="csv">CSV BATCH</button>
+        </div>
+
+        <!-- Manual Input Section -->
+        <div id="manual-section" class="input-section active">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">TnP_PerProto</label>
+                    <div class="input-icon">⚙️</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="TnP_PerProto" min="0" step="0.01">
+                    <div class="form-tooltip">Total packets per protocol</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">N_IN_Conn_P_DstIP</label>
+                    <div class="input-icon">🌐</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="N_IN_Conn_P_DstIP" min="0" step="0.01">
+                    <div class="form-tooltip">Inbound connections per destination IP</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">AR_P_Proto_P_DstIP</label>
+                    <div class="input-icon">📍</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="AR_P_Proto_P_DstIP" min="0" step="0.01">
+                    <div class="form-tooltip">Protocol activity ratio per destination IP</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">dur</label>
+                    <div class="input-icon">⏱️</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="dur" min="0" step="0.01">
+                    <div class="form-tooltip">Flow duration</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">mean</label>
+                    <div class="input-icon">📊</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="mean" min="0" step="0.01">
+                    <div class="form-tooltip">Mean value across flow metrics</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">max</label>
+                    <div class="input-icon">📈</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="max" min="0" step="0.01">
+                    <div class="form-tooltip">Maximum value across flow metrics</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">TnBPSrcIP</label>
+                    <div class="input-icon">📤</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="TnBPSrcIP" min="0" step="0.01">
+                    <div class="form-tooltip">Total bytes per source IP</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">TnP_PSrcIP</label>
+                    <div class="input-icon">📨</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="TnP_PSrcIP" min="0" step="0.01">
+                    <div class="form-tooltip">Total packets per source IP</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">sum</label>
+                    <div class="input-icon">➕</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="sum" min="0" step="0.01">
+                    <div class="form-tooltip">Sum across flow metrics</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">TnBPDstIP</label>
+                    <div class="input-icon">🌐</div>
+                    <input type="number" class="form-input" placeholder="0" data-feature="TnBPDstIP" min="0" step="0.01">
+                    <div class="form-tooltip">Total bytes per destination IP</div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button id="analyze-btn" class="btn">ANALYZE SINGLE<span></span></button>
+                <button id="clear-btn" class="btn">CLEAR FORM</button>
+            </div>
+        </div>
+
+        <!-- CSV Upload Section -->
+        <div id="csv-section" class="input-section">
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Drag & drop CSV file here</div>
+                <div class="upload-subtext">or click to browse (10 required columns in order)</div>
+            </div>
+            <div class="file-info" id="file-info">
+                <div><strong id="file-name"></strong></div>
+                <div id="file-rows">0 rows loaded</div>
+            </div>
+            <div class="btn-group">
+                <button id="batch-btn" class="btn" disabled>BATCH ANALYSIS<span></span></button>
+                <button id="clear-file-btn" class="btn">CLEAR FILE</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="results">
+            <!-- Single Prediction Results -->
+            <div id="single-result" style="display: none;">
+                <div class="result-card">
+                    <div class="verdict-badge" id="single-verdict">
+                        <span class="icon" id="single-icon"></span>
+                        <span id="single-label"></span>
+                        <span class="severity" id="single-severity"></span>
+                    </div>
+                    <div class="confidence" id="single-confidence"></div>
+                    <div class="probabilities" id="single-probs"></div>
+                    <div style="margin-top: 20px; padding: 15px; background: var(--input-bg); border: 1px solid var(--border-dim);">
+                        <strong>MODEL:</strong> <span id="single-model"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Results -->
+            <div id="batch-result" style="display: none;">
+                <div class="stats-bar" id="stats-bar"></div>
+                <div class="btn-group">
+                    <button id="export-btn" class="btn" style="display: none;">EXPORT CSV</button>
+                </div>
+                <div class="results-table-container">
+                    <table class="results-table" id="results-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>TnP_PerProto</th>
+                                <th>N_IN_Conn_P_DstIP</th>
+                                <th>AR_P_Proto_P_DstIP</th>
+                                <th>dur</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div>DEEP LEARNING BASED</div>
+            <div class="classes-list">
+                <div class="class-item">✔ Normal</div>
+                <div class="class-item">⚡ DDoS</div>
+                <div class="class-item">⛔ DoS</div>
+                <div class="class-item">🔍 Reconnaissance</div>
+                <div class="class-item">⚠ Theft</div>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.75rem; opacity: 0.6;">
+                BY nippotism | v2.0.0 
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-title">About MOVA-IDS</div>
+            <div class="modal-body">
+                AIDS anomaly based intrusion detection system using 10 features to determine Normal, DDoS, DoS,
+                Reconnaissance, and Theft. Prediction uses a Multilayer Perceptron model.
+            </div>
+            <div class="modal-actions">
+                <button id="about-close" class="about-btn">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Global State
+        const state = {
+            currentMode: 'manual',
+            csvFile: null,
+            csvData: [],
+            isLoading: false
+        };
+
+        const API_BASE = 'http://localhost:5000';
+        const CLASSES = ['Normal', 'DDoS', 'DoS', 'Reconnaissance', 'Theft'];
+        const CLASS_CONFIG = {
+            Normal: { color: 'var(--color-normal)', icon: '✔', severity: 'None', bg: 'rgba(0, 255, 65, 0.05)' },
+            DDoS: { color: 'var(--color-ddos)', icon: '⚡', severity: 'Critical', bg: 'rgba(255, 51, 51, 0.05)' },
+            DoS: { color: 'var(--color-dos)', icon: '⛔', severity: 'High', bg: 'rgba(255, 136, 0, 0.05)' },
+            Reconnaissance: { color: 'var(--color-recon)', icon: '🔍', severity: 'Medium', bg: 'rgba(255, 183, 0, 0.05)' },
+            Theft: { color: 'var(--color-theft)', icon: '⚠', severity: 'High', bg: 'rgba(204, 68, 255, 0.05)' }
+        };
+
+        // DOM Elements
+        const elements = {
+            modeBtns: document.querySelectorAll('.mode-btn'),
+            sections: {
+                manual: document.getElementById('manual-section'),
+                csv: document.getElementById('csv-section')
+            },
+            aboutBtn: document.getElementById('about-btn'),
+            aboutModal: document.getElementById('about-modal'),
+            aboutClose: document.getElementById('about-close'),
+            analyzeBtn: document.getElementById('analyze-btn'),
+            clearBtn: document.getElementById('clear-btn'),
+            batchBtn: document.getElementById('batch-btn'),
+            clearFileBtn: document.getElementById('clear-file-btn'),
+            uploadZone: document.getElementById('upload-zone'),
+            fileInfo: document.getElementById('file-info'),
+            fileName: document.getElementById('file-name'),
+            fileRows: document.getElementById('file-rows'),
+            results: document.getElementById('results'),
+            singleResult: document.getElementById('single-result'),
+            batchResult: document.getElementById('batch-result'),
+            exportBtn: document.getElementById('export-btn'),
+            toastContainer: document.getElementById('toast-container')
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            setupEventListeners();
+            typeWriterEffect('.header-title', 100);
+        }
+
+        function setupEventListeners() {
+            // Mode toggle
+            elements.modeBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+            });
+
+            // Form events
+            elements.analyzeBtn.addEventListener('click', analyzeSingle);
+            elements.clearBtn.addEventListener('click', clearForm);
+            elements.batchBtn.addEventListener('click', analyzeBatch);
+            elements.clearFileBtn.addEventListener('click', clearFile);
+            elements.exportBtn.addEventListener('click', exportCSV);
+
+            // About modal
+            elements.aboutBtn.addEventListener('click', () => elements.aboutModal.classList.add('show'));
+            elements.aboutClose.addEventListener('click', () => elements.aboutModal.classList.remove('show'));
+            elements.aboutModal.addEventListener('click', (e) => {
+                if (e.target === elements.aboutModal) elements.aboutModal.classList.remove('show');
+            });
+
+            // Upload zone
+            setupUploadZone();
+
+            // Form validation
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.addEventListener('input', validateForm);
+            });
+        }
+
+        function switchMode(mode) {
+            state.currentMode = mode;
+            elements.modeBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            Object.values(elements.sections).forEach(section => section.classList.remove('active'));
+            elements.sections[mode].classList.add('active');
+            
+            if (mode === 'csv') validateFile();
+            else validateForm();
+        }
+
+        function validateForm() {
+            const inputs = document.querySelectorAll('.form-input');
+            const valid = Array.from(inputs).every(input => 
+                input.value.trim() !== '' && !isNaN(input.value)
+            );
+            elements.analyzeBtn.disabled = !valid || state.isLoading;
+        }
+
+        function validateFile() {
+            elements.batchBtn.disabled = !state.csvFile || state.isLoading;
+        }
+
+        // Single Prediction
+        async function analyzeSingle() {
+            if (state.isLoading) return;
+            
+            const formData = new FormData();
+            document.querySelectorAll('.form-input').forEach(input => {
+                formData.append(input.dataset.feature, input.value);
+            });
+
+            try {
+                setLoading(true);
+                showToast('Analyzing network flow...', 'success');
+                
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.error) throw new Error(result.error);
+                
+                displaySingleResult(result.data[0]);
+                showToast('Analysis complete', 'success');
+                
+            } catch (error) {
+                console.error(error);
+                showToast(`ERROR: ${error.message}`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Batch Prediction
+        async function analyzeBatch() {
+            if (state.isLoading || !state.csvFile) return;
+            
+            const formData = new FormData();
+            formData.append('file', state.csvFile);
+
+            try {
+                setLoading(true);
+                showToast('Running batch analysis...', 'success');
+                
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.error) throw new Error(result.error);
+                
+                displayBatchResult(result.data[0]);
+                showToast('Batch analysis complete', 'success');
+                
+            } catch (error) {
+                console.error(error);
+                showToast(`ERROR: ${error.message}`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function displaySingleResult(data) {
+            const pred = data.prediction !== undefined ? CLASSES[data.prediction] : data.label;
+            const config = CLASS_CONFIG[pred];
+            
+            // Verdict
+            document.getElementById('single-icon').textContent = config.icon;
+            document.getElementById('single-label').textContent = pred;
+            document.getElementById('single-severity').textContent = config.severity;
+            document.getElementById('single-verdict').className = `verdict-badge verdict-${pred.toLowerCase()}`;
+            
+            // Confidence
+            document.getElementById('single-confidence').textContent = 
+                `${(data.confidence * 100).toFixed(1)}% CONFIDENCE`;
+            
+            // Probabilities
+            const probsContainer = document.getElementById('single-probs');
+            probsContainer.innerHTML = '';
+            CLASSES.forEach(cls => {
+                const prob = data.probabilities[cls];
+                const probDiv = document.createElement('div');
+                probDiv.className = 'prob-item';
+                probDiv.innerHTML = `
+                    <div style="font-weight: 600; color: ${CLASS_CONFIG[cls].color}">${cls}</div>
+                    <div class="prob-bar">
+                        <div class="prob-fill" 
+                             style="width: 0%; background: ${CLASS_CONFIG[cls].color}"
+                             data-label="${(prob * 100).toFixed(1)}%">
+                        </div>
+                    </div>
+                    <div>${(prob * 100).toFixed(1)}%</div>
+                `;
+                probsContainer.appendChild(probDiv);
+            });
+            
+            // Animate bars
+            setTimeout(() => {
+                document.querySelectorAll('.prob-fill').forEach((bar, i) => {
+                    setTimeout(() => {
+                        bar.style.width = `${bar.parentElement.querySelector('.prob-fill').style.width.slice(0, -1)}%`;
+                    }, i * 100);
+                });
+            }, 300);
+            
+            // Model
+            document.getElementById('single-model').textContent = data.model;
+            
+            // Show results
+            elements.singleResult.style.display = 'block';
+            elements.batchResult.style.display = 'none';
+            elements.results.classList.add('show');
+        }
+
+        function displayBatchResult(data) {
+            // Stats
+            const counts = {};
+            CLASSES.forEach(cls => counts[cls] = 0);
+            data.predictions.forEach(pred => counts[pred.label]++);
+            
+            const statsBar = document.getElementById('stats-bar');
+            statsBar.innerHTML = `
+                <div class="stat-item">
+                    <strong>TOTAL:</strong> ${data.predictions.length} ROWS
+                </div>
+            `;
+            CLASSES.forEach(cls => {
+                const config = CLASS_CONFIG[cls];
+                const stat = document.createElement('div');
+                stat.className = 'stat-item';
+                stat.innerHTML = `
+                    <span style="color: ${config.color}; font-weight: 600;">${config.icon}</span>
+                    ${cls}: ${counts[cls]}
+                `;
+                if (counts[cls] === 0) stat.style.opacity = '0.4';
+                statsBar.appendChild(stat);
+            });
+            
+            // Table
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            data.data.forEach((row, index) => {
+                const pred = data.predictions[index];
+                const config = CLASS_CONFIG[pred.label];
+                const tr = document.createElement('tr');
+                tr.className = `table-row-${pred.label.toLowerCase()}`;
+                tr.innerHTML = `
+                    <td><strong>${index + 1}</strong></td>
+                    <td>${row.TnP_PerProto?.toFixed(1) || 'N/A'}</td>
+                    <td>${row.N_IN_Conn_P_DstIP?.toFixed(1) || 'N/A'}</td>
+                    <td>${row.AR_P_Proto_P_DstIP?.toFixed(1) || 'N/A'}</td>
+                    <td>${row.dur?.toFixed(1) || 'N/A'}</td>
+                    <td>
+                        <span class="table-badge" style="color: ${config.color}; border-color: ${config.color}">
+                            ${config.icon} ${pred.label}
+                        </span>
+                    </td>
+                    <td><strong>${(pred.confidence * 100).toFixed(1)}%</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            elements.exportBtn.style.display = 'flex';
+            state.batchData = data;
+            
+            // Show results
+            elements.singleResult.style.display = 'none';
+            elements.batchResult.style.display = 'block';
+            elements.results.classList.add('show');
+        }
+
+        // File Upload
+        function setupUploadZone() {
+            const zone = elements.uploadZone;
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, unhighlight, false);
+            });
+
+            zone.addEventListener('drop', handleDrop, false);
+            zone.addEventListener('click', () => document.getElementById('file-input').click());
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight(e) {
+            elements.uploadZone.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            elements.uploadZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === 'text/csv') {
+                handleFile(file);
+            }
+        }
+
+        // Hidden file input
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.id = 'file-input';
+        fileInput.accept = '.csv';
+        fileInput.style.display = 'none';
+        document.body.appendChild(fileInput);
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        async function handleFile(file) {
+            state.csvFile = file;
+            elements.fileName.textContent = file.name;
+            elements.fileInfo.style.display = 'block';
+            
+            try {
+                const text = await file.text();
+                state.csvData = parseCSV(text);
+                elements.fileRows.textContent = `${state.csvData.length} rows loaded`;
+                validateFile();
+            } catch (error) {
+                showToast('Invalid CSV format', 'error');
+                clearFile();
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            return lines.slice(1).map(line => {
+                const values = line.split(',');
+                return {
+                    TnP_PerProto: parseFloat(values[0]),
+                    N_IN_Conn_P_DstIP: parseFloat(values[1]),
+                    AR_P_Proto_P_DstIP: parseFloat(values[2]),
+                    dur: parseFloat(values[3]),
+                    mean: parseFloat(values[4]),
+                    max: parseFloat(values[5]),
+                    TnBPSrcIP: parseFloat(values[6]),
+                    TnP_PSrcIP: parseFloat(values[7]),
+                    sum: parseFloat(values[8]),
+                    TnBPDstIP: parseFloat(values[9])
+                };
+            }).filter(row => !isNaN(row.TnP_PerProto));
+        }
+
+        function clearFile() {
+            state.csvFile = null;
+            state.csvData = [];
+            elements.fileInfo.style.display = 'none';
+            elements.uploadZone.classList.remove('dragover');
+            validateFile();
+        }
+
+        // CSV Export
+        function exportCSV() {
+            if (!state.batchData) return;
+            
+            const headers = Object.keys(state.batchData.data[0]).join(',') + ',predicted_label,confidence\n';
+            const rows = state.batchData.predictions.map((pred, i) => 
+                Object.values(state.batchData.data[i]).join(',') + 
+                `,${pred.label},${pred.confidence}`
+            ).join('\n');
+            
+            const csv = headers + rows;
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nids_analysis_${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Utility Functions
+        function setLoading(loading) {
+            state.isLoading = loading;
+            const btns = [elements.analyzeBtn, elements.batchBtn];
+            btns.forEach(btn => {
+                btn.disabled = loading;
+                btn.textContent = btn.textContent.replace(/(\s*<span>.*<\/span>)$/, '');
+                if (loading) btn.classList.add('loading');
+                else btn.classList.remove('loading');
+            });
+            validateForm();
+            validateFile();
+        }
+
+        function clearForm() {
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.value = '';
+                input.classList.remove('invalid');
+            });
+            elements.results.classList.remove('show');
+            validateForm();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            elements.toastContainer.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Typewriter Effect
+        function typeWriterEffect(selector, speed = 100) {
+            const element = document.querySelector(selector);
+            const text = element.textContent;
+            element.textContent = '';
+            let i = 0;
+            
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Auto-validate on load
+        validateForm();
+    </script>
+</body>
+</html>
