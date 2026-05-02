@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* TERMINAL BRUTALISM THEME - 1980s Terminal Aesthetic */
+ 
         :root {
             /* Core Terminal Colors */
             --bg-primary: #000000;
@@ -909,27 +909,14 @@
         // Single Prediction
         async function analyzeSingle() {
             if (state.isLoading) return;
-            
-            const formData = new FormData();
-            document.querySelectorAll('.form-input').forEach(input => {
-                formData.append(input.dataset.feature, input.value);
-            });
 
             try {
                 setLoading(true);
                 showToast('Analyzing network flow...', 'success');
-                
-                const response = await fetch(`${API_BASE}/predict`, {
-                    method: 'POST',
-                    body: formData
-                });
 
-                const result = await response.json();
-                if (result.error) throw new Error(result.error);
-                
-                displaySingleResult(result.data[0]);
+                const mockResult = generateRandomSingleResult();
+                displaySingleResult(mockResult);
                 showToast('Analysis complete', 'success');
-                
             } catch (error) {
                 console.error(error);
                 showToast(`ERROR: ${error.message}`, 'error');
@@ -941,25 +928,14 @@
         // Batch Prediction
         async function analyzeBatch() {
             if (state.isLoading || !state.csvFile) return;
-            
-            const formData = new FormData();
-            formData.append('file', state.csvFile);
 
             try {
                 setLoading(true);
                 showToast('Running batch analysis...', 'success');
-                
-                const response = await fetch(`${API_BASE}/predict`, {
-                    method: 'POST',
-                    body: formData
-                });
 
-                const result = await response.json();
-                if (result.error) throw new Error(result.error);
-                
-                displayBatchResult(result.data[0]);
+                const mockBatch = generateRandomBatchResult();
+                displayBatchResult(mockBatch);
                 showToast('Batch analysis complete', 'success');
-                
             } catch (error) {
                 console.error(error);
                 showToast(`ERROR: ${error.message}`, 'error');
@@ -992,9 +968,10 @@
                 probDiv.innerHTML = `
                     <div style="font-weight: 600; color: ${CLASS_CONFIG[cls].color}">${cls}</div>
                     <div class="prob-bar">
-                        <div class="prob-fill" 
-                             style="width: 0%; background: ${CLASS_CONFIG[cls].color}"
-                             data-label="${(prob * 100).toFixed(1)}%">
+                            <div class="prob-fill" 
+                                style="width: 0%; background: ${CLASS_CONFIG[cls].color}"
+                                data-label="${(prob * 100).toFixed(1)}%"
+                                data-target="${(prob * 100).toFixed(1)}%">
                         </div>
                     </div>
                     <div>${(prob * 100).toFixed(1)}%</div>
@@ -1005,8 +982,9 @@
             // Animate bars
             setTimeout(() => {
                 document.querySelectorAll('.prob-fill').forEach((bar, i) => {
+                    const target = bar.getAttribute('data-target');
                     setTimeout(() => {
-                        bar.style.width = `${bar.parentElement.querySelector('.prob-fill').style.width.slice(0, -1)}%`;
+                        bar.style.width = target;
                     }, i * 100);
                 });
             }, 300);
@@ -1075,6 +1053,83 @@
             elements.singleResult.style.display = 'none';
             elements.batchResult.style.display = 'block';
             elements.results.classList.add('show');
+        }
+
+        function generateRandomSingleResult() {
+            const probabilities = generateRandomProbabilities();
+            const label = getTopClass(probabilities);
+            return {
+                label,
+                confidence: probabilities[label],
+                probabilities,
+                model: 'MOVA-IDS'
+            };
+        }
+
+        function generateRandomBatchResult() {
+            const data = state.csvData.length ? state.csvData : generateFallbackRows(12);
+            const predictions = data.map(() => {
+                const probs = generateRandomProbabilities();
+                const label = getTopClass(probs);
+                return {
+                    label,
+                    confidence: probs[label]
+                };
+            });
+
+            return {
+                data,
+                predictions
+            };
+        }
+
+        function generateRandomProbabilities() {
+            const topIndex = Math.floor(Math.random() * CLASSES.length);
+            const topProb = randomFloat(0.6, 0.9);
+            const remaining = 1 - topProb;
+
+            const raw = CLASSES.map((_, i) => i === topIndex ? 0 : Math.random() + 0.05);
+            const total = raw.reduce((sum, v) => sum + v, 0);
+            const probs = {};
+
+            CLASSES.forEach((cls, i) => {
+                if (i === topIndex) {
+                    probs[cls] = topProb;
+                } else {
+                    probs[cls] = total === 0 ? remaining / (CLASSES.length - 1) : (raw[i] / total) * remaining;
+                }
+            });
+
+            return probs;
+        }
+
+        function getTopClass(probabilities) {
+            return CLASSES.reduce((best, cls) =>
+                probabilities[cls] > probabilities[best] ? cls : best
+            , CLASSES[0]);
+        }
+
+        function generateFallbackRows(count) {
+            const rows = [];
+            for (let i = 0; i < count; i++) {
+                rows.push({
+                    TnP_PerProto: randomFloat(0, 5000),
+                    N_IN_Conn_P_DstIP: randomFloat(0, 1000),
+                    AR_P_Proto_P_DstIP: randomFloat(0, 10),
+                    dur: randomFloat(0, 60),
+                    mean: randomFloat(0, 500),
+                    max: randomFloat(0, 1000),
+                    TnBPSrcIP: randomFloat(0, 20000),
+                    TnP_PSrcIP: randomFloat(0, 5000),
+                    sum: randomFloat(0, 20000),
+                    TnBPDstIP: randomFloat(0, 20000)
+                });
+            }
+            return rows;
+        }
+
+        function randomFloat(min, max) {
+            return Math.random() * (max - min) + min;
         }
 
         // File Upload
